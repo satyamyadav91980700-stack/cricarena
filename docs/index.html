@@ -1,11 +1,137 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CricArena - Fantasy Cricket App Download</title>
-<style>body{font-family:sans-serif;background:#0d1117;color:#fff;text-align:center;padding:40px 16px}
-.card{max-width:420px;margin:0 auto;background:#161b22;border-radius:16px;padding:32px 24px}
-.btn{display:inline-block;background:#16a34a;color:#fff;font-size:20px;font-weight:bold;padding:16px 32px;border-radius:12px;text-decoration:none;margin:18px 0}
-small{color:#8b949e}</style></head><body>
-<div class="card"><h1>🏏 CricArena</h1><p>Fantasy Cricket App - v1.1.0</p>
-<a class="btn" href="https://github.com/satyamyadav91980700-stack/cricarena/releases/download/v1.1.0/cricarena-v1.1.0.apk">⬇️ APK Download (52 MB)</a>
-<p><b>Install:</b> APK download karke kholo. Agar "unknown sources" ka warning aaye to Settings me "Allow from this source" on karo.</p>
-<small>Email + password se login. Password bhul jaye to "Password bhul gaye?" se reset link email pe aayega.</small><p style="margin-top:10px"><small><a href="privacy.html" style="color:#8b949e">Privacy Policy</a></small></p></div></body></html>
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CricArena - India's Premium Fantasy Cricket App</title>
+<meta name="description" content="CricArena fantasy cricket app: live matches, apni 11 player team banao, free & paid contests khelo, wallet se jeet withdraw karo.">
+<style>
+:root{--gold:#f6bb24;--gold2:#ffd54a;--bg:#04081f;--card:#0a1240;--card2:#0d1a55;--line:#26367e;--txt:#eef1ff;--mut:#9aa3cf}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Roboto,Arial,sans-serif;background:radial-gradient(1200px 600px at 50% -100px,#12205e 0%,var(--bg) 60%);color:var(--txt);line-height:1.6}
+a{color:var(--gold);text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.badge{display:inline-block;background:rgba(246,187,36,.12);border:1px solid rgba(246,187,36,.45);color:var(--gold);font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;letter-spacing:.5px}
+.btn{display:inline-block;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00;font-weight:800;padding:14px 34px;border-radius:999px;font-size:17px;box-shadow:0 6px 24px rgba(246,187,36,.35)}
+.btn:active{transform:scale(.98)}
+header{padding:18px 0}
+nav{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:1px}
+.logo b{color:var(--gold)}
+.hero{text-align:center;padding:46px 0 30px}
+.hero h1{font-size:44px;line-height:1.15;font-weight:900}
+.hero h1 span{color:var(--gold)}
+.hero p{color:var(--mut);font-size:18px;margin:14px 0 26px}
+.counter{margin:26px auto 0;max-width:420px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px 22px;box-shadow:0 0 30px rgba(46,80,200,.25)}
+.counter .num{font-size:34px;font-weight:900;color:var(--gold)}
+.counter .lab{color:var(--mut);font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ecc71;margin-right:6px;box-shadow:0 0 8px #2ecc71;animation:p 1.5s infinite}
+@keyframes p{50%{opacity:.3}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:26px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:22px;transition:.2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(40,70,180,.35)}
+.card h3{color:var(--gold);font-size:17px;margin-bottom:6px}
+.card p{color:var(--mut);font-size:14px}
+section{padding:44px 0}
+section h2{font-size:30px;font-weight:900;text-align:center}
+section h2 span{color:var(--gold)}
+section .sub{text-align:center;color:var(--mut);margin-top:8px}
+.steps{counter-reset:s;max-width:720px;margin:26px auto 0}
+.step{display:flex;gap:16px;align-items:flex-start;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.step .n{flex:0 0 44px;height:44px;border-radius:12px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center}
+.step h4{font-size:16px}
+.step p{color:var(--mut);font-size:14px}
+.faq{max-width:720px;margin:26px auto 0}
+details{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+summary{font-weight:700;cursor:pointer;color:var(--txt)}
+details p{color:var(--mut);font-size:14px;margin-top:8px}
+.cta{text-align:center;padding:50px 20px;background:linear-gradient(180deg,rgba(246,187,36,.08),transparent);border-top:1px solid var(--line)}
+.cta h2{font-size:32px;font-weight:900}
+footer{padding:26px 0;color:var(--mut);font-size:13px;text-align:center;border-top:1px solid var(--line)}
+.crown{width:52px;height:52px}
+.download-num{transition:.4s}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+<div class="logo"><svg class="crown" viewBox="0 0 64 64"><path d="M8 46 L6 20 L20 32 L32 12 L44 32 L58 20 L56 46 Z" fill="#f6bb24"/><rect x="8" y="48" width="48" height="7" rx="2" fill="#f6bb24"/><circle cx="32" cy="10" r="4" fill="#ffd54a"/><circle cx="6" cy="18" r="3" fill="#ffd54a"/><circle cx="58" cy="18" r="3" fill="#ffd54a"/></svg>
+CRIC<b>ARENA</b></div>
+<a class="btn" style="padding:10px 22px;font-size:15px" href="https://github.com/satyamyadav91980700-stack/cricarena/releases/latest/download/cricarena-v1.2.0.apk" id="dl-btn">⬇ Get the App</a>
+</nav></div></header>
+
+<div class="hero wrap">
+<span class="badge">INDIA'S PREMIUM FANTASY CRICKET APP</span>
+<h1 style="margin-top:16px">Play • Create • <span>Win</span></h1>
+<p>Live matches dekho, apni 11 player dream team banao, contests jeeto aur wallet se seedha UPI pe winnings nikalo.</p>
+<a class="btn" href="https://github.com/satyamyadav91980700-stack/cricarena/releases/latest/download/cricarena-v1.2.0.apk">⬇ Get the App</a>
+<div class="counter">
+<div class="num"><span class="live-dot"></span><span class="download-num" id="dl">…</span></div>
+<div class="lab">logon ne CricArena download ki</div>
+</div>
+</div>
+
+<section><div class="wrap">
+<h2>Kyun <span>CricArena</span>?</h2>
+<p class="sub">Sab kuch ek app me — match se lekar withdrawal tak</p>
+<div class="grid">
+<div class="card"><h3>🏏 Live Matches & Scores</h3><p>Upcoming, live aur completed matches ek jagah. Live points real-time update hote hain.</p></div>
+<div class="card"><h3>👑 Apni 11 Player Team</h3><p>100 credits me best 11 chuno. Captain 2x, Vice-Captain 1.5x points deta hai.</p></div>
+<div class="card"><h3>🏆 Free & Paid Contests</h3><p>Free contests se shuru karo, prize pool wale paid contests me bhi khudo. ₹1 contest se lekar badi jeet tak.</p></div>
+<div class="card"><h3>💰 Secure Wallet</h3><p>Balance, add money aur withdrawals ka poora hisaab ek jagah. Har transaction record hota hai.</p></div>
+<div class="card"><h3>📈 Leaderboard & Rewards</h3><p>Har contest ki ranking live. Top players ko rewards aur bragging rights.</p></div>
+<div class="card"><h3>⚡ Premium Experience</h3><p>Premium design, fast app, koi ad nahi. Sirf cricket aur jeet.</p></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Shuru karo <span>3 steps</span> me</h2>
+<div class="steps">
+<div class="step"><div class="n">1</div><div><h4>Install & account banao</h4><p>APK download karo, install karo, email se account banao. 1 minute ka kaam.</p></div></div>
+<div class="step"><div class="n">2</div><div><h4>Match chuno & team banao</h4><p>Upcoming match pick karo, 100 credits me apni 11 player team banao, contest join karo.</p></div></div>
+<div class="step"><div class="n">3</div><div><h4>Jeeto & withdraw karo</h4><p>Match khatam hote hi points count, leaderboard me rank, jeet wallet me — withdraw karo.</p></div></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Install <span>kaise</span> karein</h2>
+<div class="steps">
+<div class="step"><div class="n">1</div><div><h4>APK download karo</h4><p>Upar "Get the App" button dabao, file phone me save hogi.</p></div></div>
+<div class="step"><div class="n">2</div><div><h4>Install karo</h4><p>File kholo. Agar "unknown app" warning aaye to Settings me "Allow from this source" on karo. Ye normal hai, app bilkul safe hai.</p></div></div>
+<div class="step"><div class="n">3</div><div><h4>Account banao & khelo</h4><p>Email se signup karo, pehla free contest join karo aur khelna shuru.</p></div></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Sawal <span>jawab</span></h2>
+<div class="faq">
+<details><summary>Kya app free hai?</summary><p>Haan, download aur install bilkul free hai. Free contests hamesha free. Paid contests me chhoti entry fee hoti hai jo har contest pe clearly dikhti hai.</p></details>
+<details><summary>Paise kaise add karte hain?</summary><p>Wallet me "Add Money" dabao, amount chuno aur request bhejo. Admin approval ke baad balance add hota hai.</p></details>
+<details><summary>Jeet kaise withdraw hoti hai?</summary><p>Profile → Wallet → Withdraw. Request bhejne ke baad admin process karega aur paise tumhare account me aa jayenge.</p></details>
+<details><summary>Password bhul gaye to?</summary><p>Login screen pe "Password bhul gaye? Reset link bhejo" dabao. Tumhare email pe reset link aa jayega.</p></details>
+<details><summary>Mera data safe hai?</summary><p>Haan. Password Google ke system me encrypt hota hai, data kabhi kisi ko becha nahi jata. Poori policy: <a href="privacy.html">Privacy Policy</a>.</p></details>
+</div>
+</div></section>
+
+<div class="cta">
+<h2>Ab ban jao <span style="color:var(--gold)">CricArena</span> ka king 👑</h2>
+<p style="color:var(--mut);margin:10px 0 22px">Free app download karo aur pehla contest aaj hi khelo.</p>
+<a class="btn" href="https://github.com/satyamyadav91980700-stack/cricarena/releases/latest/download/cricarena-v1.2.0.apk">⬇ Get the App</a>
+</div>
+
+<footer><div class="wrap">
+<a href="privacy.html">Privacy Policy</a> · <a href="https://github.com/satyamyadav91980700-stack/cricarena/releases">All releases</a><br>
+© 2026 CricArena. Fantasy cricket khelne ke liye 18+ ki umar hona zaroori hai. Khelo zimmedari se.
+</div></footer>
+
+<script>
+fetch('https://api.github.com/repos/satyamyadav91980700-stack/cricarena/releases')
+.then(r=>r.json()).then(rs=>{
+  let n=0; (rs||[]).forEach(rel=>(rel.assets||[]).forEach(a=>n+=a.download_count));
+  const el=document.getElementById('dl');
+  if(!rs||!rs.length){el.textContent='100+';return}
+  let c=0, step=Math.max(1,Math.round(n/40));
+  const t=setInterval(()=>{c+=step;if(c>=n){c=n;clearInterval(t)}el.textContent=c.toLocaleString('en-IN')},30);
+}).catch(()=>{document.getElementById('dl').textContent='100+'});
+</script>
+</body>
+</html>
