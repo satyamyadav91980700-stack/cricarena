@@ -458,8 +458,8 @@ class ProfileTab extends StatelessWidget {
             const Icon(Icons.emoji_events, color: gold, size: 22),
             const SizedBox(width: 12),
             const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('CricFantasy', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
-              Text('Version 1.0 · Demo mode', style: TextStyle(color: muted, fontSize: 12)),
+              Text('King11', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
+              Text('Version 1.2 · Demo mode', style: TextStyle(color: muted, fontSize: 12)),
             ])),
             const Icon(Icons.chevron_right, color: muted),
           ])),

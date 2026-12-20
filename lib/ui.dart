@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 // ---- CricFantasy design system (navy + gold premium) ----
-const bg = Color(0xFF070C1F);
-const bg2 = Color(0xFF0B1330);
-const card = Color(0xFF101B3E);
-const cardHi = Color(0xFF16224A);
-const cardBorder = Color(0xFF22315F);
+const bg = Color(0xFF060D33);
+const bg2 = Color(0xFF0A1147);
+const card = Color(0xFF0A1451);
+const cardHi = Color(0xFF121E6B);
+const cardBorder = Color(0xFF2B3C8F);
 const gold = Color(0xFFF5C542);
 const goldSoft = Color(0xFFFFD86B);
 const goldDeep = Color(0xFFE8A317);
@@ -78,7 +78,9 @@ class LogoTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(size * 0.28),
           border: Border.all(color: gold.withOpacity(0.55), width: 1.2),
           boxShadow: [BoxShadow(color: gold.withOpacity(0.12), blurRadius: 12, spreadRadius: 1)]),
-      child: CustomPaint(size: Size(size * 0.6, size * 0.6), painter: CrownPainter(gold)));
+      child: ClipRRect(
+          borderRadius: BorderRadius.circular(size * 0.22),
+          child: Image.asset('assets/logo.png', width: size, height: size, fit: BoxFit.cover)));
 }
 
 class GoldButton extends StatelessWidget {

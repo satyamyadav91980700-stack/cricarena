@@ -23,7 +23,7 @@ class CricFantasyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'CricFantasy',
+      title: 'King11 Fantasy',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
@@ -306,7 +306,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const items = [
-      ('Kya data save hota hai', 'Tumhara naam, email aur wallet balance CricArena ke server (Google Firebase) pe safe rehta hai. Teams aur contest entries bhi wahi save hoti hain.'),
+      ('Kya data save hota hai', 'Tumhara naam, email aur wallet balance King11 ke server (Google Firebase) pe safe rehta hai. Teams aur contest entries bhi wahi save hoti hain.'),
       ('Password ki security', 'Password Google ke system me encrypt karke rakha jata hai. Kisi ko nahi dikhta, humein bhi nahi.'),
       ('Data kabhi becha nahi jata', 'Tumhara data kisi ko becha ya share nahi kiya jata. Sirf app chalane ke liye use hota hai.'),
       ('Account delete ka right', 'Profile me "Account Delete" option hai. Dabate hi tumhara account aur data server se delete ho jata hai.'),

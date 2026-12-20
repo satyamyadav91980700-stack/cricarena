@@ -170,7 +170,7 @@ class MockBackend extends Backend {
   }
   @override
   Future<List<Map<String, dynamic>>> notifications() async => [
-    {'title': 'Welcome to CricArena!', 'body': '₹500 demo bonus wallet me add ho gaya (demo mode).', 'ts': DateTime.now().millisecondsSinceEpoch},
+    {'title': 'Welcome to King11 Fantasy!', 'body': '₹500 demo bonus wallet me add ho gaya (demo mode).', 'ts': DateTime.now().millisecondsSinceEpoch},
     {'title': 'Live match', 'body': 'IND vs SA Test abhi live hai - team banao aur points kamao.', 'ts': DateTime.now().millisecondsSinceEpoch},
   ];
 }
