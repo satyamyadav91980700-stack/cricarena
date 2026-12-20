@@ -210,8 +210,9 @@ class FirebaseBackend extends Backend {
     if (r.statusCode >= 400) throw Exception('read failed: ${r.statusCode}');
     return jsonDecode(r.body);
   }
-  Future<String> _write(String col, Map<String, dynamic> data) async {
-    final r = await _retry(() => http.post(Uri.parse('$_base/$col?key=${Config.firebaseApiKey}'), headers: _hdr, body: jsonEncode({'fields': {for (final e in data.entries) e.key: _toFs(e.value)}})));
+  Future<String> _write(String col, Map<String, dynamic> data, [String? id]) async {
+    final q = id == null ? 'key=${Config.firebaseApiKey}' : 'documentId=$id&key=${Config.firebaseApiKey}';
+    final r = await _retry(() => http.post(Uri.parse('$_base/$col?$q'), headers: _hdr, body: jsonEncode({'fields': {for (final e in data.entries) e.key: _toFs(e.value)}})));
     final j = jsonDecode(r.body);
     if (r.statusCode >= 400) throw Exception('write failed: ${r.statusCode}');
     return (j['name'] as String).split('/').last;
@@ -268,13 +269,16 @@ class FirebaseBackend extends Backend {
   }
   Future<AppUser?> _loadOrCreateUser(String? email, String? name) async {
     final docs = await _list('users');
-    final me = docs.where((d) => d['_id'] == _uid).toList();
+    var me = (email != null && email.isNotEmpty)
+        ? docs.where((d) => (d['_fields']['email'] ?? '') == email).toList()
+        : <Map<String, dynamic>>[];
+    if (me.isEmpty) me = docs.where((d) => d['_id'] == _uid).toList();
     if (me.isNotEmpty) {
       _cur = AppUser.fromMap(_uid!, Map<String, dynamic>.from(me.first['_fields']));
     } else {
       email = email ?? '';
       name = name ?? (email.isNotEmpty ? email.split('@')[0] : 'Player${DateTime.now().millisecondsSinceEpoch % 100000}');
-      await _write('users', {'email': email, 'name': name, 'balance': 500.0});
+      await _write('users', {'email': email, 'name': name, 'balance': 500.0}, _uid);
       _cur = AppUser(uid: _uid!, email: email, name: name, balance: 500);
       await _write('wallet_txns', {'userId': _uid, 'type': 'bonus', 'amount': 500.0, 'status': 'done', 'note': 'Welcome bonus', 'ts': DateTime.now().millisecondsSinceEpoch});
     }

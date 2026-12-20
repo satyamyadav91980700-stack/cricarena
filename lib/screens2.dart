@@ -459,7 +459,7 @@ class ProfileTab extends StatelessWidget {
             const SizedBox(width: 12),
             const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('King11', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
-              Text('Version 1.2 · Demo mode', style: TextStyle(color: muted, fontSize: 12)),
+              Text('Version 1.2.1 · Demo mode', style: TextStyle(color: muted, fontSize: 12)),
             ])),
             const Icon(Icons.chevron_right, color: muted),
           ])),

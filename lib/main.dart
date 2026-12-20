@@ -125,6 +125,30 @@ class _RootState extends State<Root> {
   }
 }
 
+// Firebase ke technical errors ko simple Hindi message me convert karo
+String friendlyAuthError(Object e, bool isLogin) {
+  final s = '$e';
+  if (s.contains('EMAIL_NOT_FOUND') || s.contains('invalid-credential') || s.contains('INVALID_LOGIN_CREDENTIALS') || s.contains('INVALID_PASSWORD') || s.contains('USER_NOT_FOUND') || s.contains('user-not-found') || s.contains('wrong-password')) {
+    return 'Email ya password galat hai. Sahi password daalo, ya naya account banao.';
+  }
+  if (s.contains('EMAIL_EXISTS') || s.contains('email-already-in-use')) {
+    return 'Ye email pe account already bana hua hai. Login karo, ya dusra email try karo.';
+  }
+  if (s.contains('WEAK_PASSWORD') || s.contains('weak-password')) {
+    return 'Password kam se kam 6 characters ka rakho.';
+  }
+  if (s.contains('INVALID_EMAIL') || s.contains('invalid-email')) {
+    return 'Email galat format me hai. Sahi email daalo.';
+  }
+  if (s.contains('TOO_MANY_ATTEMPTS') || s.contains('too-many-requests')) {
+    return 'Bahut zyada try ho gaya. Thodi der baad try karo.';
+  }
+  if (s.contains('NETWORK') || s.contains('SocketException') || s.contains('TimeoutException') || s.contains('ClientException') || s.contains('Failed host lookup')) {
+    return 'Internet nahi chal raha. Connection check karke dobara try karo.';
+  }
+  return 'Kuch galat ho gaya. Dobara try karo.';
+}
+
 // ---------------- LOGIN ----------------
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -218,7 +242,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const HomeShell()));
       }
     } catch (e) {
-      setState(() => _err = 'Login fail: $e');
+      setState(() => _err = friendlyAuthError(e, _isLogin));
     }
     if (mounted) setState(() => _busy = false);
   }
