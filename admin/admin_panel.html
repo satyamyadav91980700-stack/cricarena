@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CricArena Admin Panel</title>
+<style>
+:root{--bg:#0b0e1d;--card:#141936;--line:#ffffff14;--green:#00e676;--purple:#7c4dff;--txt:#eef1ff;--mut:#8b90b5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 system-ui,Segoe UI,Roboto}
+header{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+header h1{font-size:18px;margin:0;font-weight:900}header .live{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+main{max-width:1100px;margin:0 auto;padding:20px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button{background:var(--card);color:var(--txt);border:1px solid var(--line);padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+nav button.on{background:var(--green);color:#000}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 12px;font-weight:800}
+input,select{background:#0f1330;border:1px solid var(--line);color:var(--txt);padding:9px 10px;border-radius:9px;margin:4px 6px 4px 0;min-width:120px}
+button.act{background:var(--green);color:#000;border:0;padding:9px 16px;border-radius:9px;font-weight:800;cursor:pointer}
+button.warn{background:#ff7043;color:#fff}
+button.mini{background:#0f1330;border:1px solid var(--line);color:var(--txt);padding:5px 9px;border-radius:7px;cursor:pointer;font-size:12px}
+table{width:100%;border-collapse:collapse;margin-top:8px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.tag{padding:2px 9px;border-radius:20px;font-size:11px;font-weight:800}.tag.free{background:#2196f333;color:#64b5f6}.tag.paid{background:#00e67622;color:var(--green)}.tag.live{background:#f4433633;color:#ff8a80}.tag.up{background:#ffffff11;color:var(--mut)}.tag.done{background:#00e67622;color:var(--green)}.tag.pend{background:#ff980033;color:#ffb74d}
+.muted{color:var(--mut);font-size:12px}
+#login{max-width:420px;margin:60px auto}#login .card{padding:28px}
+h3{margin:14px 0 6px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+</style></head><body>
+<header><span class="live"></span><h1>CricArena Admin</h1><span class="muted" id="who"></span><span style="flex:1"></span><button class="mini" onclick="logout()">Logout</button></header>
+<div id="login"><div class="card"><h2>Admin Login</h2>
+<input id="liEmail" placeholder="admin email" style="width:100%"><br>
+<input id="liPass" type="password" placeholder="password" style="width:100%"><br><br>
+<button class="act" onclick="login()">Login</button><p class="muted">Wahi email/password jo Firebase Authentication me admin bana rakha hai.</p></div></div>
+<main id="app" style="display:none">
+<nav>
+<button class="on" onclick="tab('matches',this)">Matches</button>
+<button onclick="tab('players',this)">Players</button>
+<button onclick="tab('contests',this)">Contests</button>
+<button onclick="tab('users',this)">Users</button>
+<button onclick="tab('wallet',this)">Wallet / Payments</button>
+<button onclick="tab('stats',this)">Stats & Points</button>
+</nav>
+
+<section id="s-matches" class="on"><div class="card"><h2>Naya Match Add Karo</h2>
+<input id="mT1" placeholder="Team 1 (India)"><input id="mT1s" placeholder="Short (IND)"><input id="mT2" placeholder="Team 2 (Australia)"><input id="mT2s" placeholder="Short (AUS)">
+<input id="mFmt" placeholder="Format (T20/ODI/IPL/Test)"><input id="mVenue" placeholder="Venue">
+<input id="mStart" type="datetime-local"><button class="act" onclick="addMatch()">Add Match</button></div>
+<div class="card"><h2>Matches</h2><table id="tMatches"></table></div></section>
+
+<section id="s-players"><div class="card"><h2>Player Add Karo</h2>
+<select id="pMatch"></select><input id="pName" placeholder="Player name"><input id="pTeam" placeholder="Team (IND/AUS short)">
+<select id="pRole"><option>WK</option><option>BAT</option><option>AR</option><option>BOWL</option></select>
+<input id="pCred" placeholder="Credits (8.5)" style="width:110px"><button class="act" onclick="addPlayer()">Add Player</button></div>
+<div class="card"><h2>Players</h2><table id="tPlayers"></table></div></section>
+
+<section id="s-contests"><div class="card"><h2>Naya Contest</h2>
+<select id="cMatch" onchange="prizeCalc()"></select><input id="cTitle" placeholder="Title (Mega Contest)">
+<select id="cCat"><option value="paid">paid</option><option value="free">free</option></select>
+<input id="cFee" placeholder="Entry fee ₹" style="width:110px"><input id="cPool" placeholder="Prize pool ₹" style="width:120px">
+<input id="cSpots" placeholder="Spots" style="width:90px"><input id="cComm" placeholder="Commission %" style="width:120px" value="10">
+<input id="cFirst" placeholder="1st prize ₹" style="width:120px"><button class="act" onclick="addContest()">Add Contest</button>
+<p class="muted">Platform commission har contest ki entry fees ka % hota hai — yahi tumhari earning hai. Prize pool = entry fee x spots x (1 - commission/100).</p></div>
+<div class="card"><h2>Contests</h2><table id="tContests"></table></div></section>
+
+<section id="s-users"><div class="card"><h2>Users</h2><table id="tUsers"></table></div></section>
+
+<section id="s-wallet"><div class="card"><h2>Wallet Transactions & Withdrawals</h2><table id="tTxns"></table></div></section>
+
+<section id="s-stats"><div class="card"><h2>Match Stats Entry (points engine)</h2>
+<select id="stMatch" onchange="loadStatPlayers()"></select><table id="tStats"></table>
+<button class="act" onclick="saveStats()">Stats Save Karo</button>
+<button class="warn" onclick="computePoints()">Points & Ranks Compute Karo</button>
+<p class="muted">Runs, 4s=+1, 6s=+2 extra, 30/50/100 bonus, wicket=25, maiden=12, catch=8, stumping/runout=12, economy bonus. Captain 2x, VC 1.5x. Compute karne par har contest ki entries ke points aur ranks update ho jate hain.</p></div></section>
+</main>
+<script>
+// ==== CONFIG: apne Firebase ka apiKey + projectId yahan daalo (README_HINDI.md) ====
+const API_KEY = 'PASTE_YOUR_FIREBASE_API_KEY';
+const PROJECT = 'PASTE_YOUR_PROJECT_ID';
+let IDT = null, UID = null, CACHE = {matches:[],players:[],contests:[],users:[],txns:[]};
+
+const F = v => v==null?'':(typeof v==='boolean'?v:(typeof v==='object'?(v.doubleValue??v.integerValue??v.stringValue??(v.mapValue?JSON.stringify(v.mapValue.fields):JSON.stringify(v.arrayValue))):v));
+async function api(path,opt){const r=await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/${path}`,opt);const j=await r.json();if(!r.ok)throw new Error(JSON.stringify(j));return j}
+function body(fields){return{fields}}
+function fv(v){if(typeof v==='number')return Number.isInteger(v)?{integerValue:''+v}:{doubleValue:v};if(typeof v==='boolean')return{booleanValue:v};if(Array.isArray(v))return{arrayValue:{values:v.map(fv)}};if(typeof v==='object')return{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fv(x)]))}};return{stringValue:''+v}}
+function unv(f){const o={};for(const k in f){const x=f[k];if(x.stringValue!==undefined)o[k]=x.stringValue;else if(x.integerValue!==undefined)o[k]=+x.integerValue;else if(x.doubleValue!==undefined)o[k]=+x.doubleValue;else if(x.booleanValue!==undefined)o[k]=x.booleanValue;else if(x.arrayValue)o[k]=(x.arrayValue.values||[]).map(unv);else if(x.mapValue)o[k]=unv(x.mapValue.fields||{});else o[k]=x}return o}
+async function fsList(col){const j=await api(`${col}?key=${API_KEY}`,{headers:{Authorization:'Bearer '+IDT}});return (j.documents||[]).map(d=>({id:d.name.split('/').pop(),fields:unv(d.fields||{})}))}
+async function fsWrite(col,fields){await api(`${col}?key=${API_KEY}`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+IDT},body:JSON.stringify({fields:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,fv(v)]))})})}
+async function fsPatch(col,id,fields){await api(`${col}/${id}?key=${API_KEY}&updateMask.fieldPaths=${Object.keys(fields).join('&updateMask.fieldPaths=')}`,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+IDT},body:JSON.stringify({fields:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,fv(v)]))})})}
+async function fsDelete(col,id){await api(`${col}/${id}?key=${API_KEY}`,{method:'DELETE',headers:{Authorization:'Bearer '+IDT}})}
+
+async function login(){
+  const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:liEmail.value,password:liPass.value,returnSecureToken:true})});
+  const j=await r.json(); if(!r.ok){alert('Login fail: '+(j.error?.message||''));return}
+  IDT=j.idToken;UID=j.localId;who.textContent='• '+j.email;login_box();loadAll();
+}
+function logout(){IDT=null;location.reload()}
+function login_box(){document.getElementById('login').style.display=IDT?'none':'block';document.getElementById('app').style.display=IDT?'block':'none'}
+
+function tab(id,btn){document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));document.getElementById('s-'+id).classList.add('on')}
+
+async function loadAll(){await Promise.all([loadMatches(),loadPlayers(),loadContests(),loadUsers(),loadTxns()]);fillSelects();loadStatPlayers()}
+
+function fillSelects(){
+  for(const sel of [pMatch,cMatch,stMatch]){sel.innerHTML=CACHE.matches.map(m=>`<option value="${m.id}">${F(m.fields.team1)} vs ${F(m.fields.team2)} (${F(m.fields.status)})</option>`).join('')}
+}
+function matchName(id){const m=CACHE.matches.find(x=>x.id===id);return m?`${F(m.fields.team1)} vs ${F(m.fields.team2)}`:id}
+
+async function loadMatches(){CACHE.matches=await fsList('matches');tMatches.innerHTML=`<tr><th>Match</th><th>Format</th><th>Status</th><th>Scores</th><th>Start</th><th></th></tr>`+
+ CACHE.matches.map(m=>`<tr><td>${F(m.fields.team1)} vs ${F(m.fields.team2)}</td><td>${F(m.fields.format)}</td>
+ <td><span class="tag ${F(m.fields.status)==='live'?'live':F(m.fields.status)==='completed'?'done':'up'}">${F(m.fields.status)}</span></td>
+ <td>${F(m.fields.t1Score)} | ${F(m.fields.t2Score)}</td><td>${F(m.fields.startMs)?new Date(+F(m.fields.startMs)).toLocaleString('en-IN'):'-'}</td>
+ <td><button class="mini" onclick="setLive('${m.id}','live')">LIVE</button> <button class="mini" onclick="setLive('${m.id}','completed')">DONE</button> <button class="mini warn" onclick="delMatch('${m.id}')">Del</button></td></tr>`).join('')}
+async function addMatch(){const d=new Date(mStart.value);await fsWrite('matches',{team1:mT1.value,team2:mT2.value,t1s:mT1s.value,t2s:mT2s.value,format:mFmt.value,venue:mVenue.value,startMs:d.getTime(),status:'upcoming',t1Score:'',t2Score:''});mT1.value=mT2.value=mT1s.value=mT2s.value=mFmt.value=mVenue.value='';loadMatches()}
+async function setLive(id,st){await fsPatch('matches',id,{status:st});loadMatches()}
+async function delMatch(id){if(!confirm('Delete match?'))return;await fsDelete('matches',id);loadMatches()}
+
+async function loadPlayers(){CACHE.players=await fsList('players');tPlayers.innerHTML=`<tr><th>Name</th><th>Team</th><th>Role</th><th>Credits</th><th>Match</th><th></th></tr>`+
+ CACHE.players.map(p=>`<tr><td>${F(p.fields.name)}</td><td>${F(p.fields.team)}</td><td>${F(p.fields.role)}</td><td>${F(p.fields.credits)}</td><td class="muted">${matchName(F(p.fields.matchId))}</td>
+ <td><button class="mini warn" onclick="delDoc('players','${p.id}',loadPlayers)">Del</button></td></tr>`).join('')}
+async function addPlayer(){await fsWrite('players',{matchId:pMatch.value,name:pName.value,team:pTeam.value,role:pRole.value,credits:+pCred.value||8,stats:{runs:0,balls:0,fours:0,sixes:0,wickets:0,maidens:0,catches:0,stumpings:0,runouts:0,economy:0}});pName.value='';loadPlayers()}
+
+function prizeCalc(){const fee=+cFee.value||0,spots=+cSpots.value||0,comm=+cComm.value||0;cPool.value=(fee*spots*(1-comm/100)).toFixed(0)}
+async function loadContests(){CACHE.contests=await fsList('contests');tContests.innerHTML=`<tr><th>Title</th><th>Match</th><th>Type</th><th>Entry</th><th>Pool</th><th>Spots</th><th>Comm%</th><th>1st</th><th></th></tr>`+
+ CACHE.contests.map(c=>`<tr><td>${F(c.fields.title)}</td><td class="muted">${matchName(F(c.fields.matchId))}</td><td><span class="tag ${F(c.fields.category)}">${F(c.fields.category)}</span></td><td>₹${F(c.fields.entryFee)}</td><td>₹${F(c.fields.prizePool)}</td><td>${F(c.fields.filled||0)}/${F(c.fields.spots)}</td><td>${F(c.fields.commissionPct)}%</td><td>₹${F(c.fields.firstPrize)}</td>
+ <td><button class="mini warn" onclick="delDoc('contests','${c.id}',loadContests)">Del</button></td></tr>`).join('')}
+async function addContest(){await fsWrite('contests',{matchId:cMatch.value,title:cTitle.value,category:cCat.value,entryFee:+cFee.value||0,prizePool:+cPool.value||0,spots:+cSpots.value||2,filled:0,commissionPct:+cComm.value||10,firstPrize:+cFirst.value||0});cTitle.value='';loadContests()}
+
+async function loadUsers(){CACHE.users=await fsList('users');tUsers.innerHTML=`<tr><th>Name</th><th>Email</th><th>Balance</th><th>Balance +₹</th></tr>`+
+ CACHE.users.map(u=>`<tr><td>${F(u.fields.name)}</td><td class="muted">${F(u.fields.email)}</td><td>₹${F(u.fields.balance||0)}</td>
+ <td><input id="bal_${u.id}" style="width:80px" placeholder="amount"> <button class="mini" onclick="adjustBal('${u.id}')">Add</button></td></tr>`).join('')}
+async function adjustBal(id){const amt=+document.getElementById('bal_'+id).value||0;if(!amt)return;const u=CACHE.users.find(x=>x.id===id);const nb=(+F(u.fields.balance)||0)+amt;await fsPatch('users',id,{balance:nb});await fsWrite('wallet_txns',{userId:id,type:'deposit',amount:amt,status:'done',note:'Admin balance add',ts:Date.now()});loadUsers();loadTxns()}
+
+async function loadTxns(){CACHE.txns=await fsList('wallet_txns');CACHE.txns.sort((a,b)=>(F(b.fields.ts)||0)-(F(a.fields.ts)||0));
+ tTxns.innerHTML=`<tr><th>User</th><th>Type</th><th>Amount</th><th>Status</th><th>Note</th><th></th></tr>`+
+ CACHE.txns.slice(0,60).map(t=>{const st=F(t.fields.status);const isW=F(t.fields.type)==='withdraw'&&st==='pending';const isD=F(t.fields.type)==='deposit'&&st==='pending';
+ return `<tr><td class="muted">${userOf(F(t.fields.userId))}</td><td>${F(t.fields.type)}</td><td>₹${F(t.fields.amount)}</td><td><span class="tag ${st==='pending'?'pend':'done'}">${st}</span></td><td class="muted">${F(t.fields.note)}</td>
+ <td>${isW?`<button class="mini" onclick="approveW('${t.id}',true)">Pay Out</button> <button class="mini warn" onclick="approveW('${t.id}',false)">Reject+Refund</button>`:(isD?`<button class="mini" onclick="approveD('${t.id}')">Approve</button>`:'')}</td></tr>`}).join('')}
+function userOf(uid){const u=CACHE.users.find(x=>x.id===uid);return u?F(u.fields.email):uid?uid.slice(0,8):'-'}
+async function approveW(id,ok){const t=CACHE.txns.find(x=>x.id===id);const uid=F(t.fields.userId);const amt=+F(t.fields.amount)||0;
+ if(ok){await fsPatch('wallet_txns',id,{status:'done',note:F(t.fields.note)+' (paid by admin)'});alert('Approved. Ab bank/UPI se ₹'+amt+' user ko transfer karo (Razorpay Payout / manual UPI).')}
+ else{await fsPatch('wallet_txns',id,{status:'rejected',note:F(t.fields.note)+' (rejected, refunded)'});const u=CACHE.users.find(x=>x.id===uid);if(u){await fsPatch('users',uid,{balance:(+F(u.fields.balance)||0)+amt})}}
+ loadTxns();loadUsers()}
+
+async function approveD(id){const t=CACHE.txns.find(x=>x.id===id);const uid=F(t.fields.userId);const amt=+F(t.fields.amount)||0;const u=CACHE.users.find(x=>x.id===uid);await fsPatch('wallet_txns',id,{status:'done',note:F(t.fields.note)+' (approved by admin)'});if(u){await fsPatch('users',uid,{balance:(+F(u.fields.balance)||0)+amt})}loadTxns();loadUsers()}
+
+function delDoc(col,id,fn){if(!confirm('Delete?'))return;fsDelete(col,id).then(fn)}
+
+// ---- STATS & POINTS ----
+let statCache=[];
+async function loadStatPlayers(){if(!stMatch.value)return;await loadPlayers();statCache=CACHE.players.filter(p=>F(p.fields.matchId)===stMatch.value);
+ tStats.innerHTML=`<tr><th>Player</th><th>Runs</th><th>Balls</th><th>4s</th><th>6s</th><th>Wkts</th><th>Maid</th><th>Ct</th><th>St</th><th>RO</th><th>Eco</th></tr>`+
+ statCache.map((p,i)=>{const s=unv(p.fields.stats||{});const v=k=>s[k]||0;
+ return `<tr><td>${F(p.fields.name)} (${F(p.fields.team)})</td>${['runs','balls','fours','sixes','wickets','maidens','catches','stumpings','runouts','economy'].map(k=>`<td><input id="st_${i}_${k}" value="${v(k)}" style="width:52px;padding:5px"></td>`).join('')}</tr>`}).join('')}
+async function saveStats(){for(let i=0;i<statCache.length;i++){const s={};for(const k of ['runs','balls','fours','sixes','wickets','maidens','catches','stumpings','runouts','economy'])s[k]=+document.getElementById(`st_${i}_${k}`).value||0;await fsPatch('players',statCache[i].id,{stats:s})}alert('Stats save ho gayi')}
+function playerPts(s){let p=(+s.runs||0)+(+s.fours||0)*1+(+s.sixes||0)*2;if(+s.runs>=100)p+=16;else if(+s.runs>=50)p+=8;else if(+s.runs>=30)p+=4;if(+s.runs===0&&+s.balls>0)p-=2;p+=(+s.wickets||0)*25;if(+s.wickets>=5)p+=25;else if(+s.wickets>=4)p+=12;else if(+s.wickets>=3)p+=6;p+=(+s.maidens||0)*12+(+s.catches||0)*8+(+s.stumpings||0)*12+(+s.runouts||0)*12;const eco=+s.economy||0;if(+s.balls>=12){if(eco<5)p+=6;else if(eco<6)p+=4;else if(eco<7)p+=2;else if(eco>12)p-=4;else if(eco>10)p-=2}return p}
+async function computePoints(){const mid=stMatch.value;const teams=await fsList('teams'),contests=CACHE.contests.filter(c=>F(c.fields.matchId)===mid),entries=await fsList('entries');
+ const pmap={};statCache.forEach(p=>pmap[p.id]={...unv(p.fields.stats||{}),name:F(p.fields.name)});
+ let n=0;
+ for(const e of entries){if(F(e.fields.contestId)==='__skip__')continue;const t=teams.find(x=>x.id===F(e.fields.teamId));if(!t)continue;if(F(t.fields.matchId)!==mid)continue;
+  let pts=0;for(const pid of F(t.fields.playerIds)||[]){const s=pmap[pid];if(!s)continue;let x=playerPts(s);if(pid===F(t.fields.captainId))x*=2;else if(pid===F(t.fields.viceCaptainId))x*=1.5;pts+=x}
+  await fsPatch('entries',e.id,{points:+pts.toFixed(1)});await fsPatch('teams',t.id,{totalPoints:+pts.toFixed(1)});n++}
+ for(const c of contests){const ce=entries.filter(x=>F(x.fields.contestId)===c.id).sort((a,b)=>(F(b.fields.points)||0)-(F(a.fields.points)||0));
+  const total=+F(c.fields.entryFee)*(+F(c.fields.filled)||ce.length);const commission=total*(+F(c.fields.commissionPct)||0)/100;const distributable=total-commission;
+  const top=ce.slice(0,Math.max(1,Math.ceil(ce.length*0.3)));
+  alert(`Match ke ${n} teams ke points compute ho gaye!\n\nContest "${F(c.fields.title)}":\nTotal collection: ₹${total.toFixed(0)}\nTumhari commission (platform earning): ₹${commission.toFixed(0)}\nWinners ko distribute: ₹${distributable.toFixed(0)} (top ${top.length} players)`);
+ }
+ loadUsers();
+}
+</script>
+<script>login_box()</script>
+</body></html>

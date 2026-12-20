@@ -9,6 +9,8 @@ abstract class Backend {
   Future<AppUser?> signIn(String email, String password);
   Future<AppUser?> signUp(String email, String password, String name);
   Future<void> signOut();
+  Future<void> requestDeposit(String uid, double amt);
+  Future<void> deleteAccount();
   Future<List<Match>> matches();
   Future<List<Player>> playersFor(String matchId);
   Future<List<Contest>> contestsFor(String matchId);
@@ -101,6 +103,10 @@ class MockBackend extends Backend {
   }
   @override
   Future<void> signOut() async { _cur = null; }
+  @override
+  Future<void> requestDeposit(String uid, double amt) async { await deposit(uid, amt, 'Add money (demo)'); }
+  @override
+  Future<void> deleteAccount() async { final cu = _cur; _users.removeWhere((k, u) => u.uid == cu?.uid); _cur = null; }
 
   @override
   Future<List<Match>> matches() async => _matches;
@@ -213,6 +219,10 @@ class FirebaseBackend extends Backend {
   Future<void> _update(String col, String id, Map<String, dynamic> data) async {
     await _retry(() => http.patch(Uri.parse('$_base/$col/$id?key=${Config.firebaseApiKey}'), headers: _hdr, body: jsonEncode({'fields': {for (final e in data.entries) e.key: _toFs(e.value)}})));
   }
+  Future<void> _delete(String col, String id) async {
+    final r = await _retry(() => http.delete(Uri.parse('$_base/$col/$id?key=${Config.firebaseApiKey}'), headers: _hdr));
+    if (r.statusCode >= 400 && r.statusCode != 404) throw Exception('delete failed: ${r.statusCode}');
+  }
   Future<List<Map<String, dynamic>>> _list(String col, [Map<String, dynamic>? filter]) async {
     if (filter == null) {
       final j = await _get(col);
@@ -272,6 +282,18 @@ class FirebaseBackend extends Backend {
   }
   @override
   Future<void> signOut() async { await FirebaseAuth.instance.signOut(); _idToken = null; _uid = null; _cur = null; }
+  @override
+  Future<void> requestDeposit(String uid, double amt) async {
+    await _write('wallet_txns', {'userId': uid, 'type': 'deposit', 'amount': amt, 'status': 'pending', 'note': 'Add money request', 'ts': DateTime.now().millisecondsSinceEpoch});
+  }
+  @override
+  Future<void> deleteAccount() async {
+    try { final txns = await _list('wallet_txns', {'userId': _uid}); for (final d in txns) { await _delete('wallet_txns', d['_id'] as String); } } catch (_) {}
+    try { await _delete('users', _uid ?? ''); } catch (_) {}
+    final u = FirebaseAuth.instance.currentUser;
+    if (u != null) await u.delete();
+    _idToken = null; _uid = null; _cur = null;
+  }
   // token expire ho jaye to 401 pe ek baar refresh karke retry
   Future<http.Response> _retry(Future<http.Response> Function() fn) async {
     var r = await fn();
@@ -324,7 +346,7 @@ class FirebaseBackend extends Backend {
   }
   @override
   Future<List<WalletTxn>> txns(String uid) async {
-    final docs = await _list('wallet_txns');
+    final docs = await _list('wallet_txns', {'userId': uid});
     final l = docs.where((d) => d['_fields']['userId'] == uid)
       .map((d) => WalletTxn.fromMap(d['_id'], Map<String, dynamic>.from(d['_fields']))).toList();
     l.sort((a, b) => b.ts.compareTo(a.ts));

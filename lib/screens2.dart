@@ -3,6 +3,7 @@ import 'backend.dart';
 import 'models.dart';
 import 'ui.dart';
 import 'screens.dart';
+import 'main.dart' show Root, gotoLogin;
 
 // ================= CREATE TEAM =================
 class CreateTeamScreen extends StatefulWidget {
@@ -397,7 +398,7 @@ class _WalletScreenState extends State<WalletScreen> {
             Text('₹${fmtNum(_bal)}', style: const TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 34)),
             const SizedBox(height: 16),
             Row(children: [
-              Expanded(child: GoldButton('Add Money', h: 44, onTap: () async { await b.deposit(user!.uid, 100, 'Add money'); await _load(); })),
+              Expanded(child: GoldButton('Add Money', h: 44, onTap: () async { await b.requestDeposit(user!.uid, 100); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Request bhej di, admin approve karega'))); await _load(); })),
               const SizedBox(width: 12),
               Expanded(child: OutlinedButton(onPressed: () async { await b.withdraw(user!.uid, 50); await _load(); },
                 style: OutlinedButton.styleFrom(side: BorderSide(color: gold.withOpacity(0.5)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
@@ -470,7 +471,36 @@ class ProfileTab extends StatelessWidget {
           trailing: const Icon(Icons.chevron_right, color: muted),
         ),
         const SizedBox(height: 12),
+        ListTile(onTap: () async { await b.signOut(); user = null; gotoLogin(context); },
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          tileColor: card,
+          leading: const Icon(Icons.logout, color: gold),
+          title: const Text('Logout', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
+          trailing: const Icon(Icons.chevron_right, color: muted)),
+        if (b is! MockBackend) ListTile(onTap: () => _confirmDeleteAccount(context, b),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          tileColor: card,
+          leading: const Icon(Icons.delete_forever, color: Color(0xFFFF5A5A)),
+          title: const Text('Account Delete (saara data delete)', style: TextStyle(color: Color(0xFFFF5A5A), fontWeight: FontWeight.w700, fontSize: 14)),
+          trailing: const Icon(Icons.chevron_right, color: muted)),
         if (b is MockBackend) const Center(child: Text('DEMO MODE', style: TextStyle(color: muted, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w800))),
       ]));
+  }
+}
+
+// Account delete confirm + execute (privacy right)
+Future<void> _confirmDeleteAccount(BuildContext context, Backend b) async {
+  final ok = await showDialog<bool>(context: context, builder: (_) => AlertDialog(
+    backgroundColor: const Color(0xFF141936),
+    title: const Text('Account delete?', style: TextStyle(color: Colors.white)),
+    content: const Text('Tumhara account, wallet history aur data delete ho jayega. Ye wapas nahi aata.', style: TextStyle(color: Colors.white70)),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Nahi', style: TextStyle(color: Colors.white70))),
+      TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Haan, delete karo', style: TextStyle(color: Color(0xFFFF5A5A)))),
+    ]));
+  if (ok == true) {
+    await b.deleteAccount();
+    user = null;
+    if (context.mounted) gotoLogin(context);
   }
 }

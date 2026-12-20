@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ==== HELPERS ====
+    function signedIn() { return request.auth != null; }
+    // ADMIN_EMAIL yahan daalo: wahi email jo admin panel me login hota hai
+    function isAdmin() { return signedIn() && request.auth.token.email == 'ADMIN_EMAIL_YAHAN_DALEN'; }
+    function isMine(d) { return signedIn() && d.userId == request.auth.uid; }
+
+    // ==== USERS: user apna balance kabhi nahi badha sakta ====
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if request.auth.uid == uid;
+      allow update: if (request.auth.uid == uid && request.resource.data.balance <= resource.data.balance) || isAdmin();
+      allow delete: if request.auth.uid == uid || isAdmin();
+    }
+    // ==== APP DATA: sirf admin likhta hai ====
+    match /matches/{id} { allow read: if signedIn(); allow create, update, delete: if isAdmin(); }
+    match /players/{id} { allow read: if signedIn(); allow create, update, delete: if isAdmin(); }
+    match /contests/{id} { allow read: if signedIn(); allow create, update, delete: if isAdmin(); }
+    match /notifications/{id} { allow read: if signedIn(); allow create, update, delete: if isAdmin(); }
+    // ==== TEAMS: user sirf apni team ====
+    match /teams/{id} {
+      allow read: if signedIn();
+      allow create: if isMine(request.resource.data);
+      allow update, delete: if isMine(resource.data);
+    }
+    // ==== ENTRIES: leaderboard ke liye sab padh sakte hain, points sirf admin ====
+    match /entries/{id} {
+      allow read: if signedIn();
+      allow create: if isMine(request.resource.data);
+      allow update: if isAdmin();
+      allow delete: if isMine(resource.data) || isAdmin();
+    }
+    // ==== WALLET: paisa wale txn sirf admin update karta hai ====
+    match /wallet_txns/{id} {
+      allow read: if isMine(resource.data) || isAdmin();
+      allow create: if isMine(request.resource.data) || isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isMine(resource.data) || isAdmin();
+    }
+  }
+}

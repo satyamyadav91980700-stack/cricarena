@@ -7,6 +7,11 @@ import 'models.dart';
 import 'ui.dart';
 import 'screens.dart';
 
+// Login screen pe wapas (logout / account delete ke baad)
+void gotoLogin(BuildContext c) {
+  Navigator.of(c).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const Root()), (r) => false);
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try { await Firebase.initializeApp(); } catch (_) {}
@@ -134,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _pass = TextEditingController();
   final _name = TextEditingController();
-  bool _isLogin = true, _busy = false, _otpSent = false;
+  bool _isLogin = true, _busy = false, _otpSent = false, _consent = false;
   String? _err, _verifyId;
 
   Future<void> _afterAuth() async {
@@ -202,6 +207,9 @@ class _LoginScreenState extends State<LoginScreen> {
       AppUser? u;
       if (_isLogin) {
         u = await b.signIn(_email.text.trim(), _pass.text);
+      } else if (!_consent) {
+        setState(() { _busy = false; _err = 'Pehle Terms & Privacy Policy accept karo'; });
+        return;
       } else {
         u = await b.signUp(_email.text.trim(), _pass.text, _name.text.trim().isEmpty ? _email.text.split('@')[0] : _name.text.trim());
       }
@@ -262,6 +270,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 decoration: const InputDecoration(hintText: 'Email', border: InputBorder.none, hintStyle: TextStyle(color: Colors.white38)))),
               _field(TextField(controller: _pass, obscureText: true,
                 decoration: const InputDecoration(hintText: 'Password', border: InputBorder.none, hintStyle: TextStyle(color: Colors.white38)))),
+              if (!_isLogin) Container(margin: const EdgeInsets.only(top: 12), child: Row(children: [
+                SizedBox(width: 24, height: 24, child: Checkbox(value: _consent, activeColor: gold,
+                  onChanged: (v) => setState(() => _consent = v ?? false))),
+                const SizedBox(width: 4),
+                Expanded(child: GestureDetector(onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen())),
+                  child: const Text('Main Terms & Privacy Policy se agree karta hu', style: TextStyle(color: muted, fontSize: 12))))])),
               const SizedBox(height: 18),
               GoldButton(_busy ? 'Ruko...' : (_isLogin ? 'Login' : 'Account Banao'), onTap: _busy ? null : _go, h: 50),
               TextButton(onPressed: () => setState(() { _isLogin = !_isLogin; _err = null; }),
@@ -284,4 +298,32 @@ class _LoginScreenState extends State<LoginScreen> {
     margin: const EdgeInsets.only(top: 12), padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
     decoration: BoxDecoration(color: const Color(0xFF101B3E), borderRadius: BorderRadius.circular(14),
       border: Border.all(color: cardBorder)), child: child) : const SizedBox.shrink();
+}
+
+// ================= PRIVACY POLICY =================
+class PrivacyPolicyScreen extends StatelessWidget {
+  const PrivacyPolicyScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    const items = [
+      ('Kya data save hota hai', 'Tumhara naam, email aur wallet balance CricArena ke server (Google Firebase) pe safe rehta hai. Teams aur contest entries bhi wahi save hoti hain.'),
+      ('Password ki security', 'Password Google ke system me encrypt karke rakha jata hai. Kisi ko nahi dikhta, humein bhi nahi.'),
+      ('Data kabhi becha nahi jata', 'Tumhara data kisi ko becha ya share nahi kiya jata. Sirf app chalane ke liye use hota hai.'),
+      ('Account delete ka right', 'Profile me "Account Delete" option hai. Dabate hi tumhara account aur data server se delete ho jata hai.'),
+      ('Paise ka hisaab', 'Wallet ka har transaction record hota hai. Withdraw aur Add Money request admin approval ke baad process hoti hai.'),
+      ('Sawal?', 'App ke Profile section me Help & Support se puchho.'),
+    ];
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(title: const Text('Privacy Policy')),
+      body: ListView(padding: const EdgeInsets.all(20), children: [
+        for (final it in items) Container(margin: const EdgeInsets.only(bottom: 14), padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: card, borderRadius: BorderRadius.circular(16), border: Border.all(color: cardBorder)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(it.$1, style: const TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+            const SizedBox(height: 6),
+            Text(it.$2, style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.5)),
+          ])),
+      ]));
+  }
 }
